@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+artifacts/
+model_repository/*/*/model.onnx
+model_repository/*/*/model_int8.onnx
+.env
+*.log
+.venv/
+venv/
+*.pyc

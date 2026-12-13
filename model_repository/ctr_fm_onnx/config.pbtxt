@@ -1,0 +1,31 @@
+name: "ctr_fm_onnx"
+platform: "onnxruntime_onnx"
+max_batch_size: 1024
+
+input [
+  {
+    name: "sparse_features"
+    data_type: TYPE_INT64
+    dims: [ 10 ]
+  }
+]
+
+output [
+  {
+    name: "ctr_logits"
+    data_type: TYPE_FP32
+    dims: [ 1 ]
+  }
+]
+
+dynamic_batching {
+  preferred_batch_size: [ 16, 64, 256, 512, 1024 ]
+  max_queue_delay_microseconds: 1000
+}
+
+instance_group [
+  {
+    count: 2
+    kind: KIND_CPU
+  }
+]

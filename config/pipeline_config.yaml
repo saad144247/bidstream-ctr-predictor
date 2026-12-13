@@ -1,0 +1,63 @@
+project:
+  name: "bidstream-ctr-predictor"
+  seed: 42
+  artifacts_dir: "artifacts"
+
+data:
+  num_samples: 50000
+  train_split: 0.70
+  val_split: 0.15
+  batch_size: 512
+  num_workers: 0
+  base_ctr: 0.045
+  # Sparse ad-tech bidstream feature fields and cardinalities (index 0 reserved for OOV/padding)
+  feature_fields:
+    advertiser_id: 256
+    campaign_id: 512
+    creative_id: 1024
+    ad_slot_id: 128
+    publisher_id: 256
+    device_os: 16
+    device_type: 8
+    country_code: 64
+    hour_of_day: 24
+    day_of_week: 7
+
+model:
+  embedding_dim: 32
+  use_deep_branch: true
+  hidden_dims: [128, 64]
+  dropout: 0.15
+
+training:
+  epochs: 8
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  grad_clip_norm: 5.0
+  device: "cpu"
+
+onnx_export:
+  opset_version: 17
+  onnx_filename: "ctr_fm.onnx"
+  quantized_filename: "ctr_fm_int8.onnx"
+  max_abs_diff_tolerance: 0.005
+
+triton:
+  model_name: "ctr_fm_onnx"
+  model_version: 1
+  repository_dir: "model_repository"
+  server_url: "http://localhost:8000"
+  max_batch_size: 1024
+  preferred_batch_sizes: [16, 64, 256, 512, 1024]
+  max_queue_delay_microseconds: 1000
+
+evaluation:
+  num_calibration_bins: 15
+  target_p99_latency_ms: 20.0
+
+load_test:
+  target_url: "http://localhost:8000"
+  model_name: "ctr_fm_onnx"
+  batch_size: 32
+  num_fields: 10
+  num_categories_per_field: 128
